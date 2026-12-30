@@ -1,0 +1,16 @@
+# Build artifacts
+build/
+*.o
+*.so
+*.a
+moc_*.cpp
+moc_*.o
+moc_predefs.h
+qrc_*.cpp
+ui_*.h
+Makefile.Debug
+Makefile.Release
+.qmake.stash
+*.pro.user
+*.pro.user.*
+qbooks/build/
