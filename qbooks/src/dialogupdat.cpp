@@ -75,8 +75,7 @@ void dialogupdat::on_buttonBox_accepted()
 
     }else if (creatNewBook=="add"){
 
-		if (copyDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download")==false)
-            QString pathToExtract=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download";
+        if (copyDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download")==false)
             return;
         updateBook();
 

@@ -10,6 +10,7 @@
 #include <QTextCursor>
 #include <QDebug>
 #include <QStandardPaths>
+#include <QDirIterator>
 
 Utils::Utils()
 {
@@ -47,7 +48,7 @@ qDebug()<<pathApp;
 
     }else if(QFile::exists( pathApp + name +"/book.xml")){
 
-            return pathCostm + name;
+            return pathApp + name;
 
     }else{
 
@@ -763,7 +764,7 @@ bool Utils::checkBookExist(QString BKname)
 //!
 QTreeWidgetItem *Utils::getItemByBook(QTreeWidget *view,const QString &dirName)
 {
-     QTreeWidgetItem *itemnul;
+     QTreeWidgetItem *itemnul=nullptr;
     for (int i = 0; i < view->topLevelItemCount(); ++i) {
         QTreeWidgetItem *itemTop=view->topLevelItem(i);
         for (int r = 0; r <itemTop->childCount(); ++r) {
@@ -1243,6 +1244,8 @@ bool Utils::loadTarGz(QString path)
     progress.setEnabled(false);
     progress.show();
     qApp->processEvents();
+    removeTempDirs(pathToExtract);
+    QDir().mkpath(pathToExtract);
 #ifdef   Q_OS_WIN
 
     //removeTempDirs(pathToExtract);
@@ -1285,30 +1288,26 @@ bool Utils::loadTarGz(QString path)
         QMessageBox::critical(0,QObject::trUtf8("خطأ"),QObject::trUtf8("الارشيف لا يحتوي على كتاب\n")+path);
         return false;
     }
-    QString archiveDir=string.section( "/",0,0);
-    // QMessageBox::critical(0,trUtf8("خطأ"),archiveDir);
 
-
-    qDebug()<<"archiveDir"<<archiveDir;
     qDebug()<<"pathToExtract"<<pathToExtract;
 
-    prosses.execute("mkdir -p "+pathToExtract);
-    prosses.waitForFinished();
-    prosses.start(QString("tar -xvf  %1 -C  %2").arg("\""+path+"\"").arg("\""+pathToExtract+"\""));
-    QString debu=QString("tar -xvf  %1 -C  %2").arg("\""+path+"\"").arg("\""+pathToExtract+"\"");
+    prosses.start(QString("tar -xf  %1 -C  %2").arg("\""+path+"\"").arg("\""+pathToExtract+"\""));
+    QString debu=QString("tar -xf  %1 -C  %2").arg("\""+path+"\"").arg("\""+pathToExtract+"\"");
     qDebug()<<debu;
     while(prosses.state()==QProcess::Running){
         qApp->processEvents();
         progress.setValue(progress.value()+1);
     }
     prosses.waitForFinished();
-    prosses.start(QString("mv   %1   %2").arg("\""+pathToExtract+"/"+archiveDir+"/book.xml\"").arg("\""+pathToExtract+"\""));
-    prosses.waitForFinished();
-    prosses.start(QString("mv   %1   %2").arg("\""+pathToExtract+"/"+archiveDir+"/bookinfo.info\"").arg("\""+pathToExtract+"\""));
-    prosses.waitForFinished();
-    prosses.start(QString("mv   %1   %2").arg("\""+pathToExtract+"/"+archiveDir+"/title.xml\"").arg("\""+pathToExtract+"\""));
-    prosses.waitForFinished();
-    return true;
+    QDir rootDir(pathToExtract);
+    QDirIterator it(pathToExtract,QStringList()<<"book.xml"<<"title.xml"<<"bookinfo.info",QDir::Files,QDirIterator::Subdirectories);
+    while(it.hasNext()){
+        QString filePath=it.next();
+        QFileInfo fi(filePath);
+        if(fi.absolutePath()!=rootDir.absolutePath())
+            QFile::rename(filePath,rootDir.filePath(fi.fileName()));
+    }
+    return QFile::exists(pathToExtract+"/book.xml") && QFile::exists(pathToExtract+"/bookinfo.info");
 #endif
 
 }
@@ -1316,6 +1315,8 @@ bool Utils::loadTarGz(QString path)
 //!
 void Utils::removeTempDirs(QString dirName)
 {
+    if(dirName.isEmpty() || dirName=="/")
+        return;
     removeTempFiles(dirName);
     QString subdir;
 
@@ -1323,12 +1324,8 @@ void Utils::removeTempDirs(QString dirName)
     foreach ( subdir, dir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot |
                                     QDir::Hidden )){
 
-        if ( removeTempFiles(dirName+subdir)==true){
-            // QMessageBox::information(0,trUtf8("خطأ"),dirName+"/"+subdir);
-            removeTempDirs(dirName+"/"+subdir);
-            dir.rmdir(subdir);
-
-        }
+        removeTempDirs(dirName+"/"+subdir);
+        dir.rmdir(subdir);
 
     }
 }

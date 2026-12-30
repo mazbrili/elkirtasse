@@ -86,7 +86,7 @@ int main(int argc, char *argv[])
         file.copy(pathApp+"/data/group.xml",data_path+"/data/group.xml");
     }
     if (!file.exists(data_path+"/data/bookslist.xml")){
-        file.copy(pathApp+"/data/bookslist.xml",data_path+"data/bookslist.xml");
+        file.copy(pathApp+"/data/bookslist.xml",data_path+"/data/bookslist.xml");
     }
 
 //    if (!file.exists(h+"/.fonts/trado.ttf")){

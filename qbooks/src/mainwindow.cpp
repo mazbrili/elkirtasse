@@ -88,7 +88,9 @@ MainWindow::MainWindow(QWidget *parent)
     //تحميل ملف السمة وبيانات الطول و العرض ووو
     //**********************عمليات التحميل*******
 
+    m_pathUser = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     loadSettings();
+    QDir().mkpath(m_pathCostm);
     loadLayout();
     updateIconEndAction();
 
@@ -2039,6 +2041,8 @@ void MainWindow::loadSettings()
     m_WebFontFindColor=settings.value("WebFontFindColor","#aa5500").toString();
     m_recentNbr=settings.value("recentNbr",7).toInt();
     m_pathCostm=settings.value("pathCostm",m_pathUser+"/books").toString();
+    if(m_pathCostm.isEmpty() || m_pathCostm=="/books")
+        m_pathCostm=m_pathUser+"/books";
     ui->actionTreeD->setChecked(settings.value("isThreeD",false).toBool())   ;
     m_layouDir=settings.value("layouDir",false).toBool();
     //   m_arabicNmber=settings.value("arabicNmber",0).toInt();
@@ -2435,14 +2439,16 @@ void MainWindow::on_btnRowaInfo_clicked()
 void MainWindow::menu_downloadBook(const QString &bkname)
 {
   QTreeWidgetItem *item=Utils::getItemByBook(ui->treeWidget_books,bkname);
+    if(!item)
+        return;
 
     QString name=item->data(1,1).toString();
 
     QFile file;
-    if(file.exists(m_pathCostm + "/" + name)){
+    if(QDir(m_pathCostm + "/" + name).exists()){
         QMessageBox::information(this,"",trUtf8("الكتاب موجود في جهازك\n")+m_pathCostm + "/" + name);
         return;
-    }else if(file.exists(m_pathApp + "/books/" + name)){
+    }else if(QDir(m_pathApp + "/books/" + name).exists()){
         QMessageBox::information(this,"",trUtf8("الكتاب موجود في جهازك\n")+m_pathApp + "/books/"+ "/" + name);
         return;
     }
@@ -2491,13 +2497,11 @@ qDebug()<<name<<"idurl=--------------------------"<<idurl;
     }
 
 
-    QDir dir(m_pathCostm);
-    if(dir.mkdir(name)==true){
-        QFile file;
-        file.copy(distPath+"/book.xml",m_pathCostm+ "/" + name+"/book.xml");
-        file.copy(distPath+"/title.xml",m_pathCostm+ "/" + name+"/title.xml");
-        file.copy(distPath+"/bookinfo.info",m_pathCostm+ "/" + name+"/bookinfo.info");
-    }
+    QDir().mkpath(m_pathCostm + "/" + name);
+    QFile filecopy;
+    filecopy.copy(distPath+"/book.xml",m_pathCostm+ "/" + name+"/book.xml");
+    filecopy.copy(distPath+"/title.xml",m_pathCostm+ "/" + name+"/title.xml");
+    filecopy.copy(distPath+"/bookinfo.info",m_pathCostm+ "/" + name+"/bookinfo.info");
     if(filex.exists(m_pathCostm+ "/" + name+"/book.xml"))
         QMessageBox::information(this,"",trUtf8("تمت العملية بنجاح \n")+m_pathCostm + "/" + name);
 
@@ -2512,7 +2516,7 @@ qDebug()<<name<<"idurl=--------------------------"<<idurl;
 
 void MainWindow::on_actionDownloadBooks_triggered()
 {
-	QString tempDirs;
+    QString tempDirs=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download/";
     if(loadPlugin(NET_PLUG)==false)
         return;
 
@@ -2564,13 +2568,11 @@ void MainWindow::on_actionDownloadBooks_triggered()
     qDebug()<<name+"*******************************";
     if(Utils::checkBookExist(name)){
 
-        QDir dir(m_pathCostm);
-        if(dir.mkdir(name)==true){
-            QFile file;
-            file.copy(distPath+"/book.xml",m_pathCostm+ "/" + name+"/book.xml");
-            file.copy(distPath+"/title.xml",m_pathCostm+ "/" + name+"/title.xml");
-            file.copy(distPath+"/bookinfo.info",m_pathCostm+ "/" + name+"/bookinfo.info");
-        }
+        QDir().mkpath(m_pathCostm + "/" + name);
+        QFile filecopy;
+        filecopy.copy(distPath+"/book.xml",m_pathCostm+ "/" + name+"/book.xml");
+        filecopy.copy(distPath+"/title.xml",m_pathCostm+ "/" + name+"/title.xml");
+        filecopy.copy(distPath+"/bookinfo.info",m_pathCostm+ "/" + name+"/bookinfo.info");
 
 
 
