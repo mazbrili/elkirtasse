@@ -39,6 +39,7 @@
 #ifndef PDFWIDGET_H
 #define PDFWIDGET_H
 #include "src/booksInterface.h"
+#include <QtPlugin>
 #include <QLabel>
 #include <QRectF>
 #include <QTreeWidget>
@@ -69,6 +70,8 @@ private:
 class PdfWidget : public QScrollArea, PdfInterface
 {
     Q_OBJECT
+    Q_INTERFACES(PdfInterface)
+    Q_PLUGIN_METADATA(IID "com.trolltech.Plugin.PdfInterface/1.0")
 protected:
     void resizeEvent ( QResizeEvent *  ) {fitInwidthPdf(m_fitInwidth);}
 

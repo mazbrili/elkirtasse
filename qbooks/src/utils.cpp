@@ -975,7 +975,7 @@ bool Utils::addNewBook(const QString &bkpath,const QString &bktitle,
     }
     m_doc.clear();
     file.close();
-    return true;
+    return false;
 }
 //!
 bool Utils::treeviewItemRemove(QTreeWidget *view)
@@ -1244,8 +1244,17 @@ bool Utils::loadTarGz(QString path)
     progress.setEnabled(false);
     progress.show();
     qApp->processEvents();
-    removeTempDirs(pathToExtract);
+    QFileInfo archiveInfo(path);
+    QDir extractDir(pathToExtract);
     QDir().mkpath(pathToExtract);
+    foreach (const QFileInfo &fi, extractDir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden)) {
+        if (fi.absoluteFilePath() == archiveInfo.absoluteFilePath())
+            continue;
+        if (fi.isDir())
+            QDir(fi.absoluteFilePath()).removeRecursively();
+        else
+            QFile::remove(fi.absoluteFilePath());
+    }
 #ifdef   Q_OS_WIN
 
     //removeTempDirs(pathToExtract);

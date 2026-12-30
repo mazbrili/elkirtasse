@@ -31,6 +31,7 @@
 #include <QProgressDialog>
 #include <QProcess>
 #include <QFontDialog>
+#include <QtPlugin>
 #include "src/booksInterface.h"
 #include <QDomDocument>
 #include <QList>
@@ -45,6 +46,7 @@ class cdromShamila : public QObject, ShamilaInterface
 {
     Q_OBJECT
     Q_INTERFACES(ShamilaInterface)
+    Q_PLUGIN_METADATA(IID "com.trolltech.Plugin.ShamilaInterface/1.0")
 public:
 
 private:

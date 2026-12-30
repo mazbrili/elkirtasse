@@ -44,6 +44,7 @@ class rowat : public QObject, RowatInterface
 {
     Q_OBJECT
     Q_INTERFACES(RowatInterface)
+    Q_PLUGIN_METADATA(IID "com.trolltech.Plugin.RowatInterface/1.0")
 public:
 
 

@@ -205,6 +205,8 @@ void dialogupdat:: recharge()
     ui->lineEdit_autor->setText(bookAutor);
     ui->lineEdit_booknam->setText(bookTitle);
     ui->textBrowser->setPlainText(bookBetaka);
+    if(addGroupId.isEmpty() && ui->comboBox_group->count()>0)
+        addGroupId=ui->comboBox_group->itemData(0).toString();
     QVariant id=addGroupId;
     //  ui->comboBox_group->setCurrentIndex(id.toInt()-1);
     int fg=  ui->comboBox_group->findData(id,Qt::UserRole,Qt::MatchExactly);

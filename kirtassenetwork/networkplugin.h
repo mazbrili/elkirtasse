@@ -29,6 +29,7 @@
 #ifndef NETWORKPLUGIN_H
 #define NETWORKPLUGIN_H
 #include <QObject>
+#include <QtPlugin>
 #include "src/booksInterface.h"
 #include "dialognet.h"
 
@@ -40,6 +41,7 @@ class networkplugin : public QObject, NetInterface
 {
     Q_OBJECT
     Q_INTERFACES(NetInterface)
+    Q_PLUGIN_METADATA(IID "com.elirtasse.Plugin.NetInterface/1.0")
 public:
 
 private:
