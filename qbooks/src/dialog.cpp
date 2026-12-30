@@ -54,12 +54,12 @@ DialogAddBooks::DialogAddBooks(QWidget *parent)
 
 
  Utils::comboCharge(ui->comboBox_group);
-Utils::removeTempDirs(QDir::homePath()+tempDirs);
+Utils::removeTempDirs(tempDirs);
 }
 
 DialogAddBooks::~DialogAddBooks()
 {
-Utils::removeTempDirs(QDir::homePath()+tempDirs);
+Utils::removeTempDirs(tempDirs);
 }
 
 
@@ -110,7 +110,7 @@ void DialogAddBooks::on_buttonBox_clicked(QAbstractButton* button)
                     //  archiveDir="";
                 }
             } else if(ext.toLower()==("epub")){
-               Utils::removeTempDirs(QDir::homePath()+tempDirs);
+               Utils::removeTempDirs(tempDirs);
               classepub  *Classepub=new classepub;
                   if  (Classepub->ebubUnzip(filname)==true) {
                       Add_Book_Title=Classepub->infoBookTitle;
@@ -261,7 +261,7 @@ void DialogAddBooks::loadBookInfo(QString path)
 {
     //    ui->lineEdit_fileNam->setText(path);
     if (  Utils::chekBookInfo(path)==false) {
-     Utils::removeTempDirs(QDir::homePath()+tempDirs);
+     Utils::removeTempDirs(tempDirs);
         QMessageBox::information(this,"info.xml","this info.xml no valid");
         return;
     }

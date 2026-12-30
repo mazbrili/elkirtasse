@@ -2479,11 +2479,11 @@ qDebug()<<name<<"idurl=--------------------------"<<idurl;
         QString dwnldPath=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download/";
 
 
-    if(file.exists(QDir::homePath()+dwnldPath+name+"/bookinfo.info")){
-       distPath=QDir::homePath()+dwnldPath+name;
+    if(file.exists(dwnldPath+name+"/bookinfo.info")){
+       distPath=dwnldPath+name;
        qDebug()<<"distPath-------EXist-------------------------------"<<distPath;
-     }else if(file.exists(QDir::homePath()+dwnldPath+"/bookinfo.info")){
-           distPath=QDir::homePath()+dwnldPath;
+     }else if(file.exists(dwnldPath+"/bookinfo.info")){
+           distPath=dwnldPath;
           qDebug()<<"distPath-------EXist-------------------------------"<<distPath;
     }else{
         qDebug()<<"distPath-------NON EXist-------------------------------";
@@ -2505,7 +2505,7 @@ qDebug()<<name<<"idurl=--------------------------"<<idurl;
         m_pathUser=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
 
 
-    Utils::removeTempDirs(QDir::homePath()+tempDirs);
+    Utils::removeTempDirs(tempDirs);
 
     open_dataBase(name,item->text(0),item->text(1),0);
 }
@@ -2547,11 +2547,11 @@ void MainWindow::on_actionDownloadBooks_triggered()
      QString dwnldPath=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download/";
 
 
-     if(file.exists(QDir::homePath()+dwnldPath+name+"/bookinfo.info")){
-        distPath=QDir::homePath()+dwnldPath+name;
+     if(file.exists(dwnldPath+name+"/bookinfo.info")){
+        distPath=dwnldPath+name;
         qDebug()<<"distPath-------EXist-------------------------------"<<distPath;
-     }else if(file.exists(QDir::homePath()+dwnldPath+"/bookinfo.info")){
-           distPath=QDir::homePath()+dwnldPath;
+     }else if(file.exists(dwnldPath+"/bookinfo.info")){
+           distPath=dwnldPath;
            qDebug()<<"distPath-------EXist-------------------------------"<<distPath;
      }else{
          qDebug()<<"distPath-------NON EXist-------------------------------";
@@ -2581,7 +2581,7 @@ void MainWindow::on_actionDownloadBooks_triggered()
         tempDirs=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download/";
         m_pathUser=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
 
-        Utils::removeTempDirs(QDir::homePath()+tempDirs);
+        Utils::removeTempDirs(tempDirs);
         QTreeWidgetItem *item=Utils::getItemByBook(ui->treeWidget_books,name);
         if(item)
          open_dataBase(name,item->text(0),item->text(1),0);
@@ -2601,9 +2601,9 @@ void MainWindow::on_actionDownloadBooks_triggered()
     dlgc->recharge();
     if ( dlgc->exec() == QDialog::Accepted ){
         chargeGroupe();
-        Utils::removeTempDirs(QDir::homePath()+tempDirs);
+        Utils::removeTempDirs(tempDirs);
     }else{
-        Utils::removeTempDirs(QDir::homePath()+tempDirs);
+        Utils::removeTempDirs(tempDirs);
     }
 
     delete dlgc;
@@ -2618,7 +2618,7 @@ QString tempDirs;
         m_pathUser=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
 
 
-	Utils::removeTempDirs(QDir::homePath()+tempDirs);
+	Utils::removeTempDirs(tempDirs);
 
     if(loadPlugin(SHAMILA_PLUG)==false)
         return;

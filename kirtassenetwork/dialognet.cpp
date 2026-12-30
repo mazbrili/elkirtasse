@@ -78,8 +78,7 @@ void Dialognet::loadSettings()//load layou
 
     settings.beginGroup("NetUrls");
       ui->comboBoxUrls->addItems(settings.value("listUrls",QStringList()<<
-                              "https://sourceforge.net/projects/elkirtasse/files/allbooks/bookslist.xml"<<
-                                              "https://dl.dropbox.com/u/13013844/update_liste/bookslist.xml").toStringList());
+                              "https://sourceforge.net/projects/elkirtasse/files/allbooks/bookslist.xml").toStringList());
 
 
     settings.endGroup();
@@ -214,15 +213,13 @@ void Dialognet::on_toolButtonGetList_clicked()
 {
     isDownlist=true;
 
-    if (QFile::exists(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/bookslist.xml-old"))
-            QFile::remove(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/bookslist.xml-old");
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/";
+    QDir().mkpath(dataDir);
+    QFile::remove(dataDir+"bookslist.xml-old");
+    if (QFile::exists(dataDir+"bookslist.xml"))
+        QFile::rename(dataDir+"bookslist.xml", dataDir+"bookslist.xml-old");
 
-    QFile::rename(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/bookslist.xml",
-                        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"data/bookslist.xml-old");
-
-    downloadFile(ui->comboBoxUrls->currentText(),QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/");
-
-
+    downloadFile(ui->comboBoxUrls->currentText(), dataDir);
 
 }
 //-****************
@@ -265,9 +262,12 @@ void Dialognet::on_toolButtonGetList_clicked()
 void Dialognet::processHasFinished(int /*index*/)
 {
  if  (isDownlist==true){
-
-     if(QFile::exists(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/bookslist.xml"))
-         QFile::rename(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/bookslist.xml-old",QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/bookslist.xml");
+     QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/data/";
+     if(QFile::exists(dataDir+"bookslist.xml")){
+         QFile::remove(dataDir+"bookslist.xml-old");
+     }else if(QFile::exists(dataDir+"bookslist.xml-old")){
+         QFile::rename(dataDir+"bookslist.xml-old",dataDir+"bookslist.xml");
+     }
      isDownlist=false;
      ui->stackedWidget->setCurrentIndex(0);
      saveSettings();
@@ -278,15 +278,14 @@ void Dialognet::processHasFinished(int /*index*/)
 
     QString fileName = QFileInfo(QUrl(m_urlFile).path()).fileName();
     tagzName=fileName;
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download/";
 
-
-    if(!QFile::exists(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/download/"+tagzName)){
+    if(!QFile::exists(dataDir+tagzName)){
               QMessageBox::information(0, tr("HTTP"),
                                        tr("Download failed: %1.")
                                        .arg(m_urlFile));
-
-         //      this->reject();
-          //    return;
+              this->reject();
+              return;
 }
 
     qDebug()<<"dialognet return--------------------"<<tagzName;
@@ -311,12 +310,16 @@ bool Dialognet::downloadFile(const QString &urlfile, const QString &distPath)
     connect(process,SIGNAL(readyReadStandardError()),this,SLOT(readsteror()));
     connect(process,SIGNAL(finished(int)),this,SLOT(processHasFinished(int)));
 
+    QDir().mkpath(distPath);
     process->setWorkingDirectory(distPath);
+    QString fileName = QFileInfo(QUrl(m_urlFile).path()).fileName();
+    QStringList args;
+    args << "-c" << "-L" << "-O" << fileName << m_urlFile;
 #if defined(Q_OS_WIN)
     QString prog=QApplication::applicationDirPath()+"/wget/wget.exe";
-      process->start("\""+prog+"\" -c "+m_urlFile);
+    process->start(prog, args);
 #else
-     process->start("wget -c "+m_urlFile);
+    process->start("wget", args);
 #endif
 
     qApp->processEvents();
